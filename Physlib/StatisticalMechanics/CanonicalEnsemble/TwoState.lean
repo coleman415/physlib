@@ -92,6 +92,27 @@ lemma twoState_probability_snd (E₀ E₁ : ℝ) (T : Temperature) :
   field_simp
   ring
 
+/-- The populations of the two states are related by the Boltzmann factor of the energy gap:
+  `p₁ = exp (-β (E₁ - E₀)) * p₀`. -/
+lemma twoState_probability_snd_eq_exp_mul_fst (E₀ E₁ : ℝ) (T : Temperature) :
+    (twoState E₀ E₁).probability kB T 1 =
+    exp (- β kB T * (E₁ - E₀)) * (twoState E₀ E₁).probability kB T 0 := by
+  rw [twoState_probability_fst, twoState_probability_snd]
+  set x := β kB T * (E₁ - E₀) / 2
+  have hx : - β kB T * (E₁ - E₀) = -x + -x := by
+    simp [x]; ring
+  rw [hx, Real.exp_add, Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq, Real.exp_neg]
+  field_simp
+  ring
+
+/-- The population difference of the two states in closed form:
+  `p₀ - p₁ = tanh (β (E₁ - E₀) / 2)`. -/
+lemma twoState_probability_fst_sub_snd (E₀ E₁ : ℝ) (T : Temperature) :
+    (twoState E₀ E₁).probability kB T 0 - (twoState E₀ E₁).probability kB T 1 =
+    Real.tanh (β kB T * (E₁ - E₀) / 2) := by
+  rw [twoState_probability_fst, twoState_probability_snd]
+  ring
+
 lemma twoState_meanEnergy_eq (E₀ E₁ : ℝ) (T : Temperature) :
     (twoState E₀ E₁).meanEnergy kB T =
     (E₀ + E₁) / 2 - (E₁ - E₀) / 2 * Real.tanh (β kB T * (E₁ - E₀) / 2) := by
